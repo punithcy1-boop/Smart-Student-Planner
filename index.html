@@ -1,1 +1,87 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Student Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <h2>StudyFlow.</h2>
+    <p class="menu-title">MENU</p>
+    <a class="active">▦ Dashboard</a>
+    <a>▣ My Classes</a>
+    <a>✓ Assignments</a>
+    <a>▤ Study Planner</a>
+    <a>⚙ Settings</a>
+    <div class="sidebar-bottom">Stay focused. Keep growing.</div>
+  </aside>
+
+  <main class="main">
+    <header>
+      <div>
+        <p class="date" id="today"></p>
+        <h1>Welcome back, Student! 👋</h1>
+        <p class="subtitle">Let's make today productive.</p>
+      </div>
+      <div class="profile">S</div>
+    </header>
+
+    <section class="stats">
+      <div class="card">
+        <span>Today's Classes</span>
+        <h2>04</h2>
+        <small>Stay ready for your lectures</small>
+      </div>
+      <div class="card">
+        <span>Pending Tasks</span>
+        <h2 id="taskCount">03</h2>
+        <small>Keep completing your tasks</small>
+      </div>
+      <div class="card">
+        <span>Study Hours</span>
+        <h2>05</h2>
+        <small>Your daily study goal</small>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="panel">
+        <h3>Today's Schedule</h3>
+        <div class="schedule">
+          <p><b>09:00 AM</b> <span>Java Programming</span></p>
+          <p><b>11:00 AM</b> <span>Data Structures</span></p>
+          <p><b>01:00 PM</b> <span>Operating Systems</span></p>
+          <p><b>03:00 PM</b> <span>Computer Networks</span></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>My Assignments</h3>
+        <div id="tasks">
+          <label><input type="checkbox"> Java Assignment</label>
+          <label><input type="checkbox"> DSA Homework</label>
+          <label><input type="checkbox"> OS Preparation</label>
+        </div>
+        <div class="add-task">
+          <input id="newTask" placeholder="Enter a new task">
+          <button onclick="addTask()">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel progress">
+      <h3>Daily Motivation</h3>
+      <p>Small progress every day leads to big achievements.</p>
+    </section>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
