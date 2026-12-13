@@ -26,7 +26,6 @@ function updateDate() {
 
 function showPage() {
   const pageId = location.hash.substring(1) || "dashboard";
-
   const validPage = document.getElementById(pageId);
 
   const selectedPage =
@@ -76,6 +75,9 @@ function saveTasks() {
 
 function displayTasks() {
   const taskContainer = document.getElementById("tasks");
+
+  if (!taskContainer) return;
+
   taskContainer.innerHTML = "";
 
   tasks.forEach((task, index) => {
@@ -148,12 +150,12 @@ function updateTaskCount() {
   document.getElementById("completedCount").textContent = completed;
 }
 
-document.getElementById("addButton").addEventListener(
+document.getElementById("addButton")?.addEventListener(
   "click",
   addTask
 );
 
-document.getElementById("newTask").addEventListener(
+document.getElementById("newTask")?.addEventListener(
   "keydown",
   event => {
     if (event.key === "Enter") {
@@ -208,10 +210,7 @@ darkStyles.textContent = `
     object-fit: cover;
   }
 
-  #userProfile[hidden] {
-    display: none;
-  }
-
+  #userProfile[hidden],
   #googleSignInButton[hidden] {
     display: none;
   }
@@ -219,19 +218,22 @@ darkStyles.textContent = `
 
 document.head.appendChild(darkStyles);
 
-darkMode.checked =
-  localStorage.getItem("studyflowDark") === "true";
+if (darkMode) {
+  darkMode.checked =
+    localStorage.getItem("studyflowDark") === "true";
 
-function applyDarkMode() {
-  document.body.classList.toggle("dark", darkMode.checked);
+  function applyDarkMode() {
+    document.body.classList.toggle("dark", darkMode.checked);
 
-  localStorage.setItem(
-    "studyflowDark",
-    darkMode.checked
-  );
+    localStorage.setItem(
+      "studyflowDark",
+      darkMode.checked
+    );
+  }
+
+  darkMode.addEventListener("change", applyDarkMode);
+  applyDarkMode();
 }
-
-darkMode.addEventListener("change", applyDarkMode);
 
 // ========================================
 // GOOGLE SIGN-IN
@@ -245,7 +247,6 @@ function handleGoogleSignIn(response) {
 
   try {
     const payload = response.credential.split(".")[1];
-
     const base64 = payload
       .replace(/-/g, "+")
       .replace(/_/g, "/");
@@ -286,13 +287,19 @@ function initializeGoogleSignIn() {
   const button = document.getElementById("googleSignInButton");
 
   if (!button) {
-    console.error("Google sign-in button container not found.");
+    console.error("Google sign-in container not found.");
     return;
   }
 
-  if (!window.google || !google.accounts || !google.accounts.id) {
-    button.textContent = "Google Sign-In could not load. Refresh the page.";
-    console.error("Google Identity Services library unavailable.");
+  if (
+    !window.google ||
+    !google.accounts ||
+    !google.accounts.id
+  ) {
+    button.textContent =
+      "Google Sign-In could not load. Refresh the page.";
+
+    console.error("Google Identity Services unavailable.");
     return;
   }
 
@@ -302,6 +309,7 @@ function initializeGoogleSignIn() {
   });
 
   button.innerHTML = "";
+  button.hidden = false;
 
   google.accounts.id.renderButton(button, {
     type: "standard",
@@ -316,7 +324,7 @@ function initializeGoogleSignIn() {
 // SIGN OUT
 // ========================================
 
-document.getElementById("signOutButton").addEventListener(
+document.getElementById("signOutButton")?.addEventListener(
   "click",
   () => {
     document.getElementById("userProfile").hidden = true;
@@ -335,7 +343,11 @@ document.getElementById("signOutButton").addEventListener(
 updateDate();
 showPage();
 displayTasks();
-applyDarkMode();
 
-window.addEventListener("load", initializeGoogleSignIn);
-      
+if (document.readyState === "complete") {
+  initializeGoogleSignIn();
+} else {
+  window.addEventListener("load", initializeGoogleSignIn, {
+    once: true
+  });
+    }
