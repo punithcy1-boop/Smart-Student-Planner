@@ -1,14 +1,16 @@
 
-// StudyFlow - Main JavaScript
+// =================================
+// STUDYFLOW - MAIN JAVASCRIPT
+// =================================
 
+// GOOGLE CLIENT ID
+const GOOGLE_CLIENT_ID =
+  "551096956682-v23bu3ooj30cedcnqhr37gsu7nil146r.apps.googleusercontent.com";
+
+// PAGE NAVIGATION
 const pages = document.querySelectorAll(".page");
 const navLinks = document.querySelectorAll(".nav");
 
-// Google OAuth Client ID
-const GOOGLE_CLIENT_ID =
-  "551096956682-v23bu3ooj30ce dcnqhr37gsu7nil146r.apps.googleusercontent.com".replace(" ", "");
-
-// Update date
 function updateDate() {
   document.getElementById("today").textContent =
     new Date().toLocaleDateString("en-IN", {
@@ -19,7 +21,6 @@ function updateDate() {
     });
 }
 
-// Navigate between pages
 function showPage() {
   const pageId = location.hash.substring(1) || "dashboard";
 
@@ -54,12 +55,14 @@ function showPage() {
 
 window.addEventListener("hashchange", showPage);
 
-// Load saved tasks
+// =================================
+// ASSIGNMENTS
+// =================================
+
 let tasks = JSON.parse(
   localStorage.getItem("studyflowTasks") || "[]"
 );
 
-// Save tasks
 function saveTasks() {
   localStorage.setItem(
     "studyflowTasks",
@@ -67,7 +70,6 @@ function saveTasks() {
   );
 }
 
-// Display tasks
 function displayTasks() {
   const taskContainer = document.getElementById("tasks");
   taskContainer.innerHTML = "";
@@ -115,7 +117,6 @@ function displayTasks() {
   updateTaskCount();
 }
 
-// Add task
 function addTask() {
   const input = document.getElementById("newTask");
   const name = input.value.trim();
@@ -135,7 +136,6 @@ function addTask() {
   displayTasks();
 }
 
-// Update dashboard numbers
 function updateTaskCount() {
   const pending = tasks.filter(task => !task.completed).length;
   const completed = tasks.filter(task => task.completed).length;
@@ -144,13 +144,11 @@ function updateTaskCount() {
   document.getElementById("completedCount").textContent = completed;
 }
 
-// Add button
 document.getElementById("addButton").addEventListener(
   "click",
   addTask
 );
 
-// Enter key
 document.getElementById("newTask").addEventListener(
   "keydown",
   event => {
@@ -160,10 +158,14 @@ document.getElementById("newTask").addEventListener(
   }
 );
 
-// Dark mode
+// =================================
+// DARK MODE
+// =================================
+
 const darkMode = document.getElementById("darkMode");
 
 const darkStyles = document.createElement("style");
+
 darkStyles.textContent = `
   body.dark {
     background: #111827;
@@ -212,17 +214,27 @@ darkMode.checked =
 
 function applyDarkMode() {
   document.body.classList.toggle("dark", darkMode.checked);
-  localStorage.setItem("studyflowDark", darkMode.checked);
+
+  localStorage.setItem(
+    "studyflowDark",
+    darkMode.checked
+  );
 }
 
 darkMode.addEventListener("change", applyDarkMode);
 
-// Google Sign-In
+// =================================
+// GOOGLE SIGN-IN
+// =================================
+
 function handleGoogleSignIn(response) {
   try {
-    const payload = response.credential.split(".")[1];
+    if (!response.credential) {
+      throw new Error("No Google credential received");
+    }
 
-    const base64 = payload
+    const parts = response.credential.split(".");
+    const base64 = parts[1]
       .replace(/-/g, "+")
       .replace(/_/g, "/");
 
@@ -241,21 +253,27 @@ function handleGoogleSignIn(response) {
       user.name || "Google User";
 
     const picture = document.getElementById("userPicture");
-    picture.src = user.picture || "";
-    picture.hidden = !user.picture;
+
+    if (user.picture) {
+      picture.src = user.picture;
+      picture.hidden = false;
+    }
 
     document.getElementById("googleSignInButton").hidden = true;
     document.getElementById("userProfile").hidden = false;
 
   } catch (error) {
     console.error("Google sign-in error:", error);
-    alert("Unable to complete Google Sign-In. Please try again.");
+    alert("Google Sign-In failed. Please try again.");
   }
 }
 
-// Initialize Google Sign-In
 function initializeGoogleSignIn() {
-  if (!window.google || !google.accounts || !google.accounts.id) {
+  if (
+    !window.google ||
+    !google.accounts ||
+    !google.accounts.id
+  ) {
     console.error("Google Identity Services did not load.");
     return;
   }
@@ -276,7 +294,7 @@ function initializeGoogleSignIn() {
   );
 }
 
-// Sign out
+// SIGN OUT
 document.getElementById("signOutButton").addEventListener(
   "click",
   () => {
@@ -289,11 +307,21 @@ document.getElementById("signOutButton").addEventListener(
   }
 );
 
-// Start website
+// =================================
+// START WEBSITE
+// =================================
+
 updateDate();
 showPage();
 displayTasks();
 applyDarkMode();
 
-initializeGoogleSignIn();
-  
+// Wait for Google library to load
+if (document.readyState === "complete") {
+  initializeGoogleSignIn();
+} else {
+  window.addEventListener(
+    "load",
+    initializeGoogleSignIn
+  );
+}
