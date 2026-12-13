@@ -4,6 +4,10 @@
 const pages = document.querySelectorAll(".page");
 const navLinks = document.querySelectorAll(".nav");
 
+// Google OAuth Client ID
+const GOOGLE_CLIENT_ID =
+  "551096956682-v23bu3ooj30ce dcnqhr37gsu7nil146r.apps.googleusercontent.com".replace(" ", "");
+
 // Update date
 function updateDate() {
   document.getElementById("today").textContent =
@@ -20,9 +24,10 @@ function showPage() {
   const pageId = location.hash.substring(1) || "dashboard";
 
   const validPage = document.getElementById(pageId);
-  const selectedPage = validPage && validPage.classList.contains("page")
-    ? pageId
-    : "dashboard";
+  const selectedPage =
+    validPage && validPage.classList.contains("page")
+      ? pageId
+      : "dashboard";
 
   pages.forEach(page => {
     page.hidden = page.id !== selectedPage;
@@ -110,7 +115,7 @@ function displayTasks() {
   updateTaskCount();
 }
 
-// Add new task
+// Add task
 function addTask() {
   const input = document.getElementById("newTask");
   const name = input.value.trim();
@@ -145,7 +150,7 @@ document.getElementById("addButton").addEventListener(
   addTask
 );
 
-// Enter key also adds a task
+// Enter key
 document.getElementById("newTask").addEventListener(
   "keydown",
   event => {
@@ -164,14 +169,17 @@ darkStyles.textContent = `
     background: #111827;
     color: #f9fafb;
   }
+
   body.dark .main {
     background: #111827;
   }
+
   body.dark .card,
   body.dark .panel {
     background: #1f2937;
     color: #f9fafb;
   }
+
   body.dark .card span,
   body.dark .card small,
   body.dark .subtitle,
@@ -179,10 +187,28 @@ darkStyles.textContent = `
   body.dark .progress p {
     color: #cbd5e1;
   }
+
+  #userProfile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #userPicture {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  #userName {
+    font-weight: 600;
+  }
 `;
+
 document.head.appendChild(darkStyles);
 
-darkMode.checked = localStorage.getItem("studyflowDark") === "true";
+darkMode.checked =
+  localStorage.getItem("studyflowDark") === "true";
 
 function applyDarkMode() {
   document.body.classList.toggle("dark", darkMode.checked);
@@ -191,8 +217,83 @@ function applyDarkMode() {
 
 darkMode.addEventListener("change", applyDarkMode);
 
+// Google Sign-In
+function handleGoogleSignIn(response) {
+  try {
+    const payload = response.credential.split(".")[1];
+
+    const base64 = payload
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const decoded = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map(char =>
+          "%" + char.charCodeAt(0).toString(16).padStart(2, "0")
+        )
+        .join("")
+    );
+
+    const user = JSON.parse(decoded);
+
+    document.getElementById("userName").textContent =
+      user.name || "Google User";
+
+    const picture = document.getElementById("userPicture");
+    picture.src = user.picture || "";
+    picture.hidden = !user.picture;
+
+    document.getElementById("googleSignInButton").hidden = true;
+    document.getElementById("userProfile").hidden = false;
+
+  } catch (error) {
+    console.error("Google sign-in error:", error);
+    alert("Unable to complete Google Sign-In. Please try again.");
+  }
+}
+
+// Initialize Google Sign-In
+function initializeGoogleSignIn() {
+  if (!window.google || !google.accounts || !google.accounts.id) {
+    console.error("Google Identity Services did not load.");
+    return;
+  }
+
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleSignIn
+  });
+
+  google.accounts.id.renderButton(
+    document.getElementById("googleSignInButton"),
+    {
+      theme: "outline",
+      size: "large",
+      shape: "pill",
+      text: "signin_with"
+    }
+  );
+}
+
+// Sign out
+document.getElementById("signOutButton").addEventListener(
+  "click",
+  () => {
+    document.getElementById("userProfile").hidden = true;
+    document.getElementById("googleSignInButton").hidden = false;
+
+    if (window.google && google.accounts) {
+      google.accounts.id.disableAutoSelect();
+    }
+  }
+);
+
 // Start website
 updateDate();
 showPage();
 displayTasks();
 applyDarkMode();
+
+initializeGoogleSignIn();
+  
