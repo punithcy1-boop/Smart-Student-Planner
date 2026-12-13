@@ -232,3 +232,9 @@ button {
     padding: 20px;
   }
 }
+.sidebar a,
+.sidebar a:visited,
+.sidebar a:hover,
+.sidebar a:active {
+  text-decoration: none !important;
+}
