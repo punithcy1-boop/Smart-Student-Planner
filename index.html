@@ -5,49 +5,74 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>StudyFlow - Student Planner</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" defer></script>
+  <script src="script.js" defer></script>
 </head>
+
 <body>
 <div class="app">
+
   <aside class="sidebar">
     <h2>StudyFlow</h2>
     <p class="menu-title">MAIN MENU</p>
+
     <a href="#dashboard" class="nav active">▦ Dashboard</a>
     <a href="#classes" class="nav">▣ My Classes</a>
     <a href="#assignments" class="nav">✓ Assignments</a>
     <a href="#planner" class="nav">▤ Study Planner</a>
     <a href="#settings" class="nav">⚙ Settings</a>
+
     <p class="sidebar-bottom">Your personal study space</p>
   </aside>
 
   <main class="main">
+
     <header>
       <div>
         <p id="today" class="date"></p>
         <h1 id="pageTitle">Dashboard</h1>
         <p class="subtitle">Welcome to your study space!</p>
       </div>
-      <div class="profile">S</div>
+
+      <div id="accountArea">
+        <div id="googleSignInButton"></div>
+
+        <div id="userProfile" hidden>
+          <img id="userPicture" alt="Profile picture"
+               width="40" height="40">
+          <span id="userName"></span>
+          <button id="signOutButton">Sign out</button>
+        </div>
+      </div>
     </header>
 
     <section id="dashboard" class="page">
       <div class="stats">
+
         <div class="card">
           <span>Pending Tasks</span>
           <h2 id="taskCount">0</h2>
           <small>Tasks to complete</small>
         </div>
+
         <div class="card">
           <span>Completed Tasks</span>
           <h2 id="completedCount">0</h2>
           <small>Great progress!</small>
         </div>
+
         <div class="card">
           <span>Study Goal</span>
           <h2>3 Hrs</h2>
           <small>Daily target</small>
         </div>
+
       </div>
+
       <div class="panel">
         <h3>Welcome to StudyFlow</h3>
         <p>Organise your classes, assignments and daily study goals in one place.</p>
@@ -69,10 +94,13 @@
     <section id="assignments" class="page" hidden>
       <div class="panel">
         <h3>My Assignments</h3>
+
         <div class="add-task">
-          <input id="newTask" type="text" placeholder="Enter an assignment">
+          <input id="newTask" type="text"
+                 placeholder="Enter an assignment">
           <button id="addButton">Add Task</button>
         </div>
+
         <div id="tasks"></div>
       </div>
     </section>
@@ -92,15 +120,15 @@
       <div class="panel">
         <h3>Settings</h3>
         <p>Personalise your StudyFlow experience.</p>
+
         <label>
           <input type="checkbox" id="darkMode">
           Enable dark mode
         </label>
       </div>
     </section>
+
   </main>
 </div>
-
-<script src="script.js"></script>
 </body>
 </html>
