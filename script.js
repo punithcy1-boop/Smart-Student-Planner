@@ -1,27 +1,22 @@
 
-// ========================================
-// STUDYFLOW - MAIN JAVASCRIPT
-// ========================================
-
-// Google OAuth Client ID
 const GOOGLE_CLIENT_ID =
   "551096956682-v23bu3ooj30cedcnqhr37gsu7nii146r.apps.googleusercontent.com";
 
-// ========================================
 // PAGE NAVIGATION
-// ========================================
-
 const pages = document.querySelectorAll(".page");
 const navLinks = document.querySelectorAll(".nav");
 
 function updateDate() {
-  document.getElementById("today").textContent =
-    new Date().toLocaleDateString("en-IN", {
+  const today = document.getElementById("today");
+
+  if (today) {
+    today.textContent = new Date().toLocaleDateString("en-IN", {
       weekday: "long",
       day: "numeric",
       month: "long",
       year: "numeric"
     });
+  }
 }
 
 function showPage() {
@@ -52,30 +47,37 @@ function showPage() {
     settings: "Settings"
   };
 
-  document.getElementById("pageTitle").textContent =
-    titles[selectedPage];
+  const pageTitle = document.getElementById("pageTitle");
+
+  if (pageTitle) {
+    pageTitle.textContent = titles[selectedPage];
+  }
 }
 
 window.addEventListener("hashchange", showPage);
 
-// ========================================
 // ASSIGNMENTS
-// ========================================
-
 let tasks = JSON.parse(
   localStorage.getItem("studyflowTasks") || "[]"
 );
 
 function saveTasks() {
-  localStorage.setItem(
-    "studyflowTasks",
-    JSON.stringify(tasks)
-  );
+  localStorage.setItem("studyflowTasks", JSON.stringify(tasks));
+}
+
+function updateTaskCount() {
+  const pending = tasks.filter(task => !task.completed).length;
+  const completed = tasks.filter(task => task.completed).length;
+
+  const taskCount = document.getElementById("taskCount");
+  const completedCount = document.getElementById("completedCount");
+
+  if (taskCount) taskCount.textContent = pending;
+  if (completedCount) completedCount.textContent = completed;
 }
 
 function displayTasks() {
   const taskContainer = document.getElementById("tasks");
-
   if (!taskContainer) return;
 
   taskContainer.innerHTML = "";
@@ -125,6 +127,8 @@ function displayTasks() {
 
 function addTask() {
   const input = document.getElementById("newTask");
+  if (!input) return;
+
   const name = input.value.trim();
 
   if (!name) {
@@ -132,42 +136,20 @@ function addTask() {
     return;
   }
 
-  tasks.push({
-    name: name,
-    completed: false
-  });
+  tasks.push({ name, completed: false });
 
   input.value = "";
   saveTasks();
   displayTasks();
 }
 
-function updateTaskCount() {
-  const pending = tasks.filter(task => !task.completed).length;
-  const completed = tasks.filter(task => task.completed).length;
+document.getElementById("addButton")?.addEventListener("click", addTask);
 
-  document.getElementById("taskCount").textContent = pending;
-  document.getElementById("completedCount").textContent = completed;
-}
+document.getElementById("newTask")?.addEventListener("keydown", event => {
+  if (event.key === "Enter") addTask();
+});
 
-document.getElementById("addButton")?.addEventListener(
-  "click",
-  addTask
-);
-
-document.getElementById("newTask")?.addEventListener(
-  "keydown",
-  event => {
-    if (event.key === "Enter") {
-      addTask();
-    }
-  }
-);
-
-// ========================================
 // DARK MODE
-// ========================================
-
 const darkMode = document.getElementById("darkMode");
 
 const darkStyles = document.createElement("style");
@@ -224,21 +206,14 @@ if (darkMode) {
 
   function applyDarkMode() {
     document.body.classList.toggle("dark", darkMode.checked);
-
-    localStorage.setItem(
-      "studyflowDark",
-      darkMode.checked
-    );
+    localStorage.setItem("studyflowDark", darkMode.checked);
   }
 
   darkMode.addEventListener("change", applyDarkMode);
   applyDarkMode();
 }
 
-// ========================================
 // GOOGLE SIGN-IN
-// ========================================
-
 function handleGoogleSignIn(response) {
   if (!response || !response.credential) {
     alert("Google sign-in failed. Please try again.");
@@ -247,9 +222,7 @@ function handleGoogleSignIn(response) {
 
   try {
     const payload = response.credential.split(".")[1];
-    const base64 = payload
-      .replace(/-/g, "+")
-      .replace(/_/g, "/");
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
 
     const decoded = decodeURIComponent(
       atob(base64)
@@ -278,7 +251,7 @@ function handleGoogleSignIn(response) {
     document.getElementById("userProfile").hidden = false;
 
   } catch (error) {
-    console.error("Sign-in error:", error);
+    console.error("Google sign-in error:", error);
     alert("Unable to read Google profile.");
   }
 }
@@ -291,14 +264,9 @@ function initializeGoogleSignIn() {
     return;
   }
 
-  if (
-    !window.google ||
-    !google.accounts ||
-    !google.accounts.id
-  ) {
+  if (!window.google || !google.accounts || !google.accounts.id) {
     button.textContent =
-      "Google Sign-In could not load. Refresh the page.";
-
+      "Google Sign-In could not load. Please refresh.";
     console.error("Google Identity Services unavailable.");
     return;
   }
@@ -320,26 +288,17 @@ function initializeGoogleSignIn() {
   });
 }
 
-// ========================================
 // SIGN OUT
-// ========================================
+document.getElementById("signOutButton")?.addEventListener("click", () => {
+  document.getElementById("userProfile").hidden = true;
+  document.getElementById("googleSignInButton").hidden = false;
 
-document.getElementById("signOutButton")?.addEventListener(
-  "click",
-  () => {
-    document.getElementById("userProfile").hidden = true;
-    document.getElementById("googleSignInButton").hidden = false;
-
-    if (window.google && google.accounts) {
-      google.accounts.id.disableAutoSelect();
-    }
+  if (window.google && google.accounts) {
+    google.accounts.id.disableAutoSelect();
   }
-);
+});
 
-// ========================================
 // START WEBSITE
-// ========================================
-
 updateDate();
 showPage();
 displayTasks();
@@ -350,4 +309,4 @@ if (document.readyState === "complete") {
   window.addEventListener("load", initializeGoogleSignIn, {
     once: true
   });
-    }
+      }
