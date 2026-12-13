@@ -5,8 +5,8 @@
 
 // GOOGLE CLIENT ID
 const GOOGLE_CLIENT_ID =
-  "551096956682-v23bu3ooj30cedcnqhr37gsu7nil146r.apps.googleusercontent.com";
-
+  
+551096956682-v23bu3ooj30cedcnqhr37gsu7nii146r.apps.googleusercontent.com
 // PAGE NAVIGATION
 const pages = document.querySelectorAll(".page");
 const navLinks = document.querySelectorAll(".nav");
