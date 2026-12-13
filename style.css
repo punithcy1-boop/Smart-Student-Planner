@@ -200,3 +200,35 @@ button {
     font-size: 21px;
   }
 }
+/* StudyFlow mobile improvements */
+
+.sidebar a {
+  text-decoration: none;
+  display: block;
+  transition: 0.2s ease;
+}
+
+.sidebar a:hover {
+  background: #2563eb;
+  color: white;
+}
+
+@media (max-width: 750px) {
+  .sidebar {
+    padding: 20px;
+    gap: 8px;
+  }
+
+  .sidebar h2 {
+    margin-bottom: 12px;
+  }
+
+  .sidebar a {
+    padding: 12px;
+    border-radius: 9px;
+  }
+
+  .main {
+    padding: 20px;
+  }
+}
